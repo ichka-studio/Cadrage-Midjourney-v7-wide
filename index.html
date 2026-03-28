@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadrage Personnages & Décors — Midjourney v7</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0e0e16;
+    --panel:   #16162a;
+    --border:  #2a2a45;
+    --blue:    #5b8dee;
+    --teal:    #2ec4b6;
+    --orange:  #ff9f43;
+    --pink:    #ff6b9d;
+    --purple:  #a855f7;
+    --green:   #2ecc71;
+    --red:     #ff4757;
+    --yellow:  #ffd32a;
+    --text:    #e8e8f0;
+    --muted:   #7a7a9a;
+    --white:   #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 0% 0%, rgba(91,141,238,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 100% 100%, rgba(168,85,247,0.08) 0%, transparent 60%);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    padding: 28px 40px 48px;
+    min-width: 1400px;
+    max-width: 1920px;
+    margin: 0 auto;
+  }
+
+  /* PRINT */
+  .print-btn {
+    position: fixed;
+    top: 20px; right: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 25px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(91,141,238,0.35);
+    transition: transform .2s;
+  }
+  .print-btn:hover { transform: translateY(-2px); }
+
+  /* HEADER */
+  .page-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .page-header h1 .accent { color: var(--orange); }
+  .page-header p {
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* INTRO BOX */
+  .intro-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .intro-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .intro-box p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .intro-box ul {
+    list-style: none;
+    padding: 0;
+  }
+  .intro-box ul li {
+    padding: 3px 0;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .intro-box ul li::before {
+    content: "→ ";
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .structure-box {
+    background: rgba(91,141,238,0.08);
+    border: 1px solid rgba(91,141,238,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+  }
+
+  /* SECTION */
+  .section {
+    max-width: 100%;
+    margin: 0 auto 36px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .section-header .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .section-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* TABLE */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ref-table thead th {
+    background: #1a1a30;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .ref-table tbody tr:nth-child(odd)  td { background: #13132280; }
+  .ref-table tbody tr:nth-child(even) td { background: #16162a80; }
+  .ref-table tbody tr:hover td { background: #1e1e3580; }
+  .ref-table tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(42,42,69,0.5);
+    vertical-align: middle;
+  }
+  .ref-table tbody tr:last-child td { border-bottom: none; }
+
+  .td-en {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .td-fr {
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 8px;
+  }
+  .td-desc {
+    font-size: 12px;
+    color: #9a9abf;
+    font-style: italic;
+  }
+
+  /* COLOR PILLS PER SECTION */
+  .c-distance .td-en { color: var(--teal); }
+  .c-angle    .td-en { color: var(--orange); }
+  .c-compo    .td-en { color: var(--pink); }
+
+  /* EXAMPLES GRID */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .example-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .example-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-color, var(--blue));
+  }
+  .example-card .en-prompt {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+    background: rgba(46,196,182,0.08);
+    border: 1px solid rgba(46,196,182,0.15);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .example-card .fr-prompt {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    padding-left: 4px;
+    line-height: 1.5;
+  }
+  .example-card .fr-prompt::before {
+    content: "→ ";
+    color: var(--purple);
+  }
+
+  /* ERRORS TABLE */
+  .errors-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .errors-table thead th {
+    background: #1f1015;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid #3a1a1a;
+  }
+  .errors-table tbody tr:nth-child(odd)  td { background: #1a101080; }
+  .errors-table tbody tr:nth-child(even) td { background: #1f121280; }
+  .errors-table tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(60,20,20,0.5);
+    vertical-align: middle;
+  }
+  .errors-table tbody tr:last-child td { border-bottom: none; }
+  .td-bad {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--red);
+  }
+  .td-bad::before { content: "❌ "; }
+  .td-good {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+  }
+  .td-good::before { content: "✅ "; }
+
+  /* TIPS BOX */
+  .tips-box {
+    background: linear-gradient(135deg, rgba(91,141,238,0.08), rgba(168,85,247,0.08));
+    border: 1px solid rgba(91,141,238,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    max-width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .tips-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--yellow);
+    margin-bottom: 12px;
+    grid-column: 1 / -1;
+  }
+  .tip-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .tip-bullet {
+    color: var(--yellow);
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+  .tip-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .tip-text strong { color: var(--yellow); }
+
+  .final-quote {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--purple);
+  }
+
+  @media print {
+    body { background: #fff; color: #111; padding: 10px; min-width: unset; }
+    .print-btn { display: none; }
+    :root { --bg:#fff; --panel:#f5f5f5; --border:#ddd; --text:#111; --muted:#666; }
+    .ref-table tbody tr:nth-child(odd) td { background: #f9f9f9; }
+    .ref-table tbody tr:nth-child(even) td { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="header-tag">🎥 Fiche mémo · Midjourney v7.0</div>
+  <h1>Cadrage <span class="accent">Personnages</span> & Décors</h1>
+  <p>
+    Midjourney compose exactement ce que tu écris.<br>
+    Le cadrage te permet de choisir où se trouve le spectateur, contrôler la distance, l'angle et la profondeur,<br>
+    mettre l'accent sur le sujet, le décor ou l'ambiance.
+  </p>
+</div>
+
+<!-- INTRO -->
+<div class="intro-box">
+  <h3>🎯 Structure utile</h3>
+  <div class="structure-box">[Vue ou angle] + [sujet] + [élément de contexte visuel]</div>
+  <p style="margin-top:12px; color:var(--muted); font-size:12px;">
+    Ex : <span style="color:var(--teal); font-family:'DM Mono',monospace">"A close-up of a weathered hand holding a pendant"</span>
+    &nbsp;→&nbsp; Un gros plan d'une main usée tenant un pendentif<br>
+    Ex : <span style="color:var(--teal); font-family:'DM Mono',monospace">"A wide view of ruins beneath a stormy sky"</span>
+    &nbsp;→&nbsp; Une vue large de ruines sous un ciel orageux
+  </p>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:28px; max-width:1920px; margin:0 auto 36px;">
+
+<!-- SECTION 1 : DISTANCE -->
+<div class="section" style="margin-bottom:0">
+  <div class="section-header">
+    <h2>Distance / Échelle de vue</h2>
+    <span class="pill" style="background:rgba(46,196,182,0.15); color:var(--teal)">10 cadrages</span>
+  </div>
+  <table class="ref-table">
+    <thead>
+      <tr>
+        <th style="width:220px">Terme anglais</th>
+        <th style="width:200px">Traduction française</th>
+        <th>Usage / effet visuel</th>
+      </tr>
+    </thead>
+    <tbody class="c-distance">
+      <tr><td class="td-en">close-up</td><td class="td-fr">Gros plan</td><td class="td-desc">Visage, objet, émotion — intimité maximale</td></tr>
+      <tr><td class="td-en">extreme close-up</td><td class="td-fr">Très gros plan</td><td class="td-desc">Détail unique : œil, bouche, texture de peau</td></tr>
+      <tr><td class="td-en">medium shot</td><td class="td-fr">Plan moyen</td><td class="td-desc">Personnage de la taille à la tête — dialogue, action</td></tr>
+      <tr><td class="td-en">full-body shot</td><td class="td-fr">Plan en pied / plein cadre</td><td class="td-desc">Corps entier visible — posture, costume, environnement</td></tr>
+      <tr><td class="td-en">wide shot</td><td class="td-fr">Plan large</td><td class="td-desc">Sujet + décor — contexte spatial fort</td></tr>
+      <tr><td class="td-en">distant view</td><td class="td-fr">Vue lointaine</td><td class="td-desc">Personnage minuscule dans le paysage — solitude, échelle</td></tr>
+      <tr><td class="td-en">from afar</td><td class="td-fr">Depuis la distance</td><td class="td-desc">Observateur lointain, recul émotionnel</td></tr>
+      <tr><td class="td-en">zoomed-in</td><td class="td-fr">En zoom</td><td class="td-desc">Rapprochement forcé sur un détail précis</td></tr>
+      <tr><td class="td-en">over-the-shoulder view</td><td class="td-fr">Vue par-dessus l'épaule</td><td class="td-desc">POV partiel — immersion, tension, confrontation</td></tr>
+      <tr><td class="td-en">head and shoulders view</td><td class="td-fr">Plan buste</td><td class="td-desc">Portrait classique — expression et haut du corps</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 2 : ANGLES -->
+<div class="section">
+  <div class="section-header">
+    <h2>Angles de vue</h2>
+    <span class="pill" style="background:rgba(255,159,67,0.15); color:var(--orange)">10 angles</span>
+  </div>
+  <table class="ref-table">
+    <thead>
+      <tr>
+        <th style="width:220px">Terme anglais</th>
+        <th style="width:200px">Traduction française</th>
+        <th>Usage / effet visuel</th>
+      </tr>
+    </thead>
+    <tbody class="c-angle">
+      <tr><td class="td-en">frontal view</td><td class="td-fr">Vue de face</td><td class="td-desc">Direct, neutre, confrontation avec le spectateur</td></tr>
+      <tr><td class="td-en">side view</td><td class="td-fr">Vue de profil</td><td class="td-desc">Silhouette nette, mouvement latéral</td></tr>
+      <tr><td class="td-en">three-quarter view</td><td class="td-fr">Vue trois-quarts</td><td class="td-desc">Portrait dynamique, volume et profondeur</td></tr>
+      <tr><td class="td-en">from behind / back view</td><td class="td-fr">Vu(e) de dos</td><td class="td-desc">Mystère, contemplation, regard vers l'horizon</td></tr>
+      <tr><td class="td-en">top-down view</td><td class="td-fr">Vue en plongée</td><td class="td-desc">Domination, vulnérabilité du sujet, carte/plan</td></tr>
+      <tr><td class="td-en">low-angle view</td><td class="td-fr">Contre-plongée</td><td class="td-desc">Puissance, menace, grandeur du sujet</td></tr>
+      <tr><td class="td-en">bird's eye view</td><td class="td-fr">Vue aérienne / du dessus</td><td class="td-desc">Vue d'oiseau — paysage, foule, architecture</td></tr>
+      <tr><td class="td-en">worm's eye view</td><td class="td-fr">Vue d'en bas / à ras du sol</td><td class="td-desc">Perspective écrasante, sentiment d'infériorité</td></tr>
+      <tr><td class="td-en">tilted view</td><td class="td-fr">Angle incliné</td><td class="td-desc">Instabilité, tension dramatique, style cinématique</td></tr>
+      <tr><td class="td-en">diagonal view</td><td class="td-fr">Vue en diagonale</td><td class="td-desc">Dynamisme, énergie, composition asymétrique</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 3 : COMPOSITIONS -->
+<div class="section">
+  <div class="section-header">
+    <h2>Compositions classiques</h2>
+    <span class="pill" style="background:rgba(255,107,157,0.15); color:var(--pink)">10 compositions</span>
+  </div>
+  <table class="ref-table">
+    <thead>
+      <tr>
+        <th style="width:280px">Terme anglais</th>
+        <th style="width:240px">Traduction française</th>
+        <th>Usage / effet visuel</th>
+      </tr>
+    </thead>
+    <tbody class="c-compo">
+      <tr><td class="td-en">silhouette in the foreground</td><td class="td-fr">Silhouette au premier plan</td><td class="td-desc">Profondeur, mystère, cadrage filmique</td></tr>
+      <tr><td class="td-en">figure in the center</td><td class="td-fr">Personnage au centre</td><td class="td-desc">Symétrie, force, présence frontale</td></tr>
+      <tr><td class="td-en">figure off to the left</td><td class="td-fr">Personnage décalé à gauche</td><td class="td-desc">Espace narratif à droite, tension latente</td></tr>
+      <tr><td class="td-en">view framed by archways</td><td class="td-fr">Vue encadrée par des arches</td><td class="td-desc">Cadre dans le cadre — profondeur théâtrale</td></tr>
+      <tr><td class="td-en">background fading into mist</td><td class="td-fr">Arrière-plan noyé dans la brume</td><td class="td-desc">Atmosphère, mystère, profondeur de champ</td></tr>
+      <tr><td class="td-en">path leading into the distance</td><td class="td-fr">Chemin menant vers l'horizon</td><td class="td-desc">Voyage, destin, perspective fuyante</td></tr>
+      <tr><td class="td-en">large structure towering behind</td><td class="td-fr">Grande structure dominant en arrière-plan</td><td class="td-desc">Échelle, puissance, contexte épique</td></tr>
+      <tr><td class="td-en">small figure dwarfed by scenery</td><td class="td-fr">Petite silhouette écrasée par le décor</td><td class="td-desc">Humilité face à la nature, solitude poétique</td></tr>
+      <tr><td class="td-en">eye-level perspective</td><td class="td-fr">Perspective à hauteur d'œil</td><td class="td-desc">Neutre, réaliste, naturel</td></tr>
+      <tr><td class="td-en">reflected in water or mirror</td><td class="td-fr">Reflété dans l'eau ou un miroir</td><td class="td-desc">Dualité, introspection, composition symétrique</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div><!-- end 3col grid -->
+
+<!-- SECTION 4 : EXPRESSIONS COMPOSÉES -->
+<div class="section">
+  <div class="section-header">
+    <h2>Expressions composées utiles</h2>
+    <span class="pill" style="background:rgba(168,85,247,0.15); color:var(--purple)">5 exemples</span>
+  </div>
+  <div class="examples-grid">
+    <div class="example-card" style="--card-color: var(--teal)">
+      <div class="en-prompt">a wide view of a ruined temple framed by crumbling columns</div>
+      <div class="fr-prompt">une vue large d'un temple en ruine encadré de colonnes délabrées</div>
+    </div>
+    <div class="example-card" style="--card-color: var(--pink)">
+      <div class="en-prompt">a close-up of a girl's tearful eye</div>
+      <div class="fr-prompt">un gros plan sur l'œil en larmes d'une jeune fille</div>
+    </div>
+    <div class="example-card" style="--card-color: var(--orange)">
+      <div class="en-prompt">a three-quarter view of a knight standing at the edge of a cliff</div>
+      <div class="fr-prompt">une vue trois-quarts d'un chevalier au bord d'une falaise</div>
+    </div>
+    <div class="example-card" style="--card-color: var(--red)">
+      <div class="en-prompt">a low-angle view of a towering golem</div>
+      <div class="fr-prompt">une vue en contre-plongée d'un golem imposant</div>
+    </div>
+    <div class="example-card" style="--card-color: var(--purple)">
+      <div class="en-prompt">a small figure walking through a vast cathedral interior</div>
+      <div class="fr-prompt">une petite silhouette marchant à travers l'intérieur d'une cathédrale immense</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; max-width:1920px; margin:0 auto 36px; align-items:start;">
+<!-- SECTION 5 : ERREURS -->
+<div class="section" style="margin-bottom:0">
+  <div class="section-header">
+    <h2>Erreurs courantes à éviter</h2>
+    <span class="pill" style="background:rgba(255,71,87,0.15); color:var(--red)">3 pièges</span>
+  </div>
+  <table class="errors-table">
+    <thead>
+      <tr>
+        <th style="width:50%">❌ À éviter</th>
+        <th>✅ À écrire</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="td-bad">"on voit le personnage"</td>
+        <td class="td-good">full-body shot of a woman walking through mist</td>
+      </tr>
+      <tr>
+        <td class="td-bad">"vue étrange de la scène"</td>
+        <td class="td-good">top-down view of the battlefield with tiny glowing figures</td>
+      </tr>
+      <tr>
+        <td class="td-bad">"on sent qu'on est proche"</td>
+        <td class="td-good">close-up view of hands holding a bloodstained letter</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- TIPS FINAL -->
+<div class="tips-box">
+  <h3>🎯 Astuce finale — Tu es la caméra</h3>
+  <div>
+    <div class="tip-item">
+      <span class="tip-bullet">•</span>
+      <span class="tip-text">Est-ce que je suis <strong>proche</strong> ou loin du sujet ?</span>
+    </div>
+    <div class="tip-item">
+      <span class="tip-bullet">•</span>
+      <span class="tip-text">Est-ce que je regarde <strong>d'en haut, d'en bas, de côté</strong> ?</span>
+    </div>
+    <div class="tip-item">
+      <span class="tip-bullet">•</span>
+      <span class="tip-text">Qu'est-ce que je veux que le spectateur voie <strong>en premier</strong> ?</span>
+    </div>
+  </div>
+  <div>
+    <div class="tip-item">
+      <span class="tip-bullet">→</span>
+      <span class="tip-text">Un <strong>cadrage précis</strong> remplace 10 adjectifs vagues dans ton prompt.</span>
+    </div>
+    <div class="tip-item">
+      <span class="tip-bullet">→</span>
+      <span class="tip-text">Combine <strong>distance + angle + composition</strong> pour un résultat cinématique.</span>
+    </div>
+    <div class="tip-item">
+      <span class="tip-bullet">→</span>
+      <span class="tip-text">Tu veux du <strong>cinéma figé</strong> ? Donne-lui un cadre.</span>
+    </div>
+  </div>
+  <div class="final-quote">"Tu es la caméra. Pose-la quelque part."</div>
+</div>
+</div><!-- end errors/tips grid -->
+
+</body>
+</html>
